@@ -49,12 +49,15 @@ export const skillCategories = [
 ];
 
 export const marqueeTech = [
-  'PYTHON',
-  'DJANGO',
-  'REACT',
-  'JAVASCRIPT',
-  'SUPABASE',
-  'DRF',
-  'POSTGRESQL',
-  'UI / UX',
+  'Python',
+  'Django',
+  'Django REST Framework',
+  'React',
+  'JavaScript',
+  'Supabase',
+  'PostgreSQL',
+  'MySQL',
+  'SQLite',
+  'Bootstrap',
+  'Git & GitHub',
 ];

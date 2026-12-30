@@ -1,56 +1,73 @@
-export const projectCategories = ['All', 'Management', 'Planning', 'AI'];
+export const projectCategories = ['All', 'Backend', 'AI & Full-Stack'];
 
 /**
- * Real projects belonging to Anjusha B S.
- * Keep details concise and factual — update image paths, stack tags, and repository links anytime.
+ * Real projects belonging to Anjusha B S with exact GitHub repository URLs and tech stacks.
  */
 export const projects = [
   {
     id: 'cakes-project',
     index: '01',
     title: 'Cakes Project',
-    subtitle: 'Cake management application',
-    category: 'Management',
-    role: 'Developer',
+    subtitle: 'Backend project for a cakes website',
+    category: 'Backend',
+    role: 'Backend Developer',
     image: '/images/projects/cakes-project.png',
-    tags: ['Full-Stack', 'Web App'],
+    tags: ['Python', 'Django', 'Django REST Framework'],
     summary:
-      'A cake management application built to organize and manage cake-related records through a clean, accessible interface.',
+      'A backend project for a cakes website built with Python, Django, and Django REST Framework.',
     focus:
-      'Structuring application workflows clearly while keeping the interface simple, organized, and visually appealing.',
-    repoUrl: 'https://github.com/anjusha25',
+      'Structured Django backend development and REST API endpoints built with Python and Django REST Framework.',
+    highlights: [],
+    ctaLabel: 'View Backend Code',
+    repoUrl: 'https://github.com/anjusha25/Cakes---Project',
     accent: 'from-[#230912] via-[#0c0c0f] to-[#121216]',
   },
   {
     id: 'project-planner',
     index: '02',
     title: 'Project Planner',
-    subtitle: 'Project planning application',
-    category: 'Planning',
-    role: 'Developer',
+    subtitle: 'Backend project & task management API',
+    category: 'Backend',
+    role: 'Backend Developer',
     image: '/images/projects/project-planner.png',
-    tags: ['Full-Stack', 'Planning'],
+    tags: ['Python', 'Django', 'Django REST Framework'],
     summary:
-      'A project planning application designed to support structured organization and clearer tracking of project workflows.',
+      'A backend project involving project management, task management, coordinator/developer roles, and developer assignment.',
     focus:
-      'Applying logical thinking and clean layout hierarchy to make planning information easy to navigate.',
-    repoUrl: 'https://github.com/anjusha25',
+      'Designing role-aware REST APIs supporting project coordination, task filtering, and developer assignment workflows.',
+    highlights: [
+      'Project and task management',
+      'Coordinator and developer roles',
+      'Developer assignment',
+      'Task filtering',
+      'REST API development',
+    ],
+    ctaLabel: 'View Source Code',
+    repoUrl: 'https://github.com/anjusha25/Project-Planner',
     accent: 'from-[#16101b] via-[#0c0c0f] to-[#1f0a12]',
   },
   {
     id: 'zivora',
     index: '03',
     title: 'Zivora',
-    subtitle: 'AI chatbot application',
-    category: 'AI',
-    role: 'Developer',
+    subtitle: 'AI-powered full-stack chat application',
+    category: 'AI & Full-Stack',
+    role: 'Full Stack Developer',
     image: '/images/projects/zivora.png',
-    tags: ['AI', 'Chatbot', 'Web App'],
+    tags: ['Python', 'Django', 'DRF', 'MySQL 8.0', 'React', 'Vite', 'Google Gemini', 'JWT'],
     summary:
-      'An AI chatbot application exploring conversational user interfaces and modern interactive web experiences.',
+      'A full-stack AI chat application powered by Google Gemini, built with React, Vite, Django REST Framework, and MySQL 8.0. Features secure JWT authentication.',
     focus:
-      'Designing a clean conversational interface that balances technical functionality with intuitive user experience.',
-    repoUrl: 'https://github.com/anjusha25',
+      'Connecting an interactive React + Vite frontend to a Django REST Framework backend, MySQL 8.0 database, Google Gemini AI, and secure JWT authentication.',
+    highlights: [
+      'Google Gemini powered AI chat',
+      'Secure JWT authentication',
+      'Django REST Framework backend',
+      'MySQL 8.0 database',
+      'Interactive React & Vite frontend',
+    ],
+    ctaLabel: 'View Source Code',
+    repoUrl: 'https://github.com/anjusha25/Zivora-AI-Assistant',
     accent: 'from-[#200710] via-[#09090b] to-[#141418]',
   },
 ];

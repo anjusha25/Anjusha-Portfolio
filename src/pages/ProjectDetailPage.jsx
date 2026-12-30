@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { ArrowLeft, ArrowUpRight, Github } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, CheckCircle2, Github } from 'lucide-react';
 import { projects } from '../data/projects';
 import { PageTransition } from '../components/common/PageTransition';
 import { MagneticButton } from '../components/common/MagneticButton';
@@ -59,7 +59,7 @@ export function ProjectDetailPage() {
                 className="crimson-glow rounded-full bg-[#E11D48] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-[#FF2E54]"
               >
                 <Github className="h-3.5 w-3.5" />
-                View on GitHub
+                {project.ctaLabel || 'View on GitHub'}
               </MagneticButton>
             </div>
           </div>
@@ -138,7 +138,7 @@ export function ProjectDetailPage() {
             )}
           </motion.div>
 
-          {/* Focus narrative */}
+          {/* Focus narrative & real highlights */}
           <div className="mt-16 rounded-2xl border border-white/10 bg-[#0C0C0F] p-8 sm:p-10">
             <h2 className="font-mono-tech text-xs uppercase tracking-[0.22em] text-[#E11D48]">
               Project Focus
@@ -146,11 +146,26 @@ export function ProjectDetailPage() {
             <p className="mt-4 max-w-3xl text-base leading-relaxed text-zinc-300 sm:text-lg">
               {project.focus}
             </p>
-            <div className="mt-6 flex flex-wrap gap-2">
+
+            {project.highlights?.length > 0 && (
+              <ul className="mt-7 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                {project.highlights.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-center gap-3 text-sm text-zinc-300"
+                  >
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#E11D48]" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="mt-7 flex flex-wrap gap-2 border-t border-white/[0.08] pt-6">
               {project.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono-tech text-[10px] uppercase tracking-[0.14em] text-zinc-400"
+                  className="rounded-md border border-white/10 bg-white/[0.03] px-3 py-1 font-mono-tech text-[11px] tracking-[0.06em] text-zinc-300"
                 >
                   {tag}
                 </span>

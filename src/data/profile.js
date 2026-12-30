@@ -20,7 +20,7 @@ export const profile = {
   highlights: [
     { label: 'Education', value: 'MSc Physics' },
     { label: 'Specialization', value: 'Electronics' },
-    { label: 'Interests', value: 'UI/UX & Web' },
+    { label: 'Focus', value: 'Full Stack' },
     { label: 'Mindset', value: 'Always Learning' },
   ],
   socials: [
