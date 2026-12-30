@@ -10,6 +10,7 @@ export function MagneticButton({
   onClick,
   cursorLabel,
   type = 'button',
+  disabled = false,
   ...props
 }) {
   const ref = useRef(null);
@@ -24,6 +25,7 @@ export function MagneticButton({
   const innerY = useSpring(rawInnerY, { stiffness: 180, damping: 18, mass: 0.4 });
 
   const handleMouseMove = (event) => {
+    if (disabled) return;
     const el = ref.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -48,14 +50,17 @@ export function MagneticButton({
     <Component
       ref={ref}
       type={as === 'button' ? type : undefined}
+      disabled={as === 'button' ? disabled : undefined}
       href={as === 'a' ? href : undefined}
-      onClick={onClick}
+      onClick={disabled ? undefined : onClick}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{ x: springX, y: springY }}
-      whileTap={{ scale: 0.96 }}
-      data-cursor={cursorLabel || ''}
-      className={`relative inline-flex items-center justify-center ${className}`}
+      whileTap={disabled ? undefined : { scale: 0.96 }}
+      data-cursor={disabled ? '' : cursorLabel || ''}
+      className={`relative inline-flex items-center justify-center ${
+        disabled ? 'cursor-not-allowed opacity-75' : ''
+      } ${className}`}
       {...props}
     >
       <motion.span

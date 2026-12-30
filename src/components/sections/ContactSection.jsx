@@ -1,6 +1,17 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail, MapPin, Send } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowUpRight,
+  Check,
+  Copy,
+  Github,
+  Linkedin,
+  Loader2,
+  Mail,
+  MapPin,
+  Send,
+} from 'lucide-react';
 import { profile } from '../../data/profile';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { MagneticButton } from '../common/MagneticButton';
@@ -10,13 +21,15 @@ const ContactScene = lazy(() =>
 );
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const INITIAL_FORM = { name: '', email: '', subject: '', message: '' };
+const FORMSPREE_ENDPOINT = import.meta.env.VITE_FORMSPREE_ENDPOINT?.trim();
 
 export function ContactSection() {
   const reducedMotion = useReducedMotion();
   const copyTimerRef = useRef(null);
   const [copied, setCopied] = useState(false);
-  const [form, setForm] = useState({ name: '', email: '', message: '' });
-  const [status, setStatus] = useState('idle'); // idle | error | sent
+  const [form, setForm] = useState(INITIAL_FORM);
+  const [status, setStatus] = useState('idle'); // idle | submitting | error | sent
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
@@ -24,6 +37,8 @@ export function ContactSection() {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
+
+  const isSubmitting = status === 'submitting';
 
   const handleCopy = async () => {
     if (!profile.email) return;
@@ -45,26 +60,87 @@ export function ContactSection() {
     }
   };
 
-  const handleSubmit = (event) => {
+  const handleReset = () => {
+    setForm(INITIAL_FORM);
+    setErrorMsg('');
+    setStatus('idle');
+  };
+
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!form.name.trim()) {
+    if (isSubmitting) return;
+
+    const trimmedName = form.name.trim();
+    const trimmedEmail = form.email.trim();
+    const trimmedSubject = form.subject.trim();
+    const trimmedMessage = form.message.trim();
+
+    if (!trimmedName) {
       setStatus('error');
       setErrorMsg('Please enter your name.');
       return;
     }
-    if (!EMAIL_PATTERN.test(form.email.trim())) {
+    if (!EMAIL_PATTERN.test(trimmedEmail)) {
       setStatus('error');
       setErrorMsg('Please enter a valid email address.');
       return;
     }
-    if (form.message.trim().length < 10) {
+    if (!trimmedSubject) {
+      setStatus('error');
+      setErrorMsg('Please enter a subject.');
+      return;
+    }
+    if (trimmedMessage.length < 10) {
       setStatus('error');
       setErrorMsg('Please enter a short message (at least 10 characters).');
       return;
     }
+
+    if (!FORMSPREE_ENDPOINT || !FORMSPREE_ENDPOINT.startsWith('https://formspree.io/')) {
+      setStatus('error');
+      setErrorMsg(
+        'Form endpoint is not configured. Please set VITE_FORMSPREE_ENDPOINT in your environment file.'
+      );
+      return;
+    }
+
+    setStatus('submitting');
     setErrorMsg('');
-    setStatus('sent');
-    setForm({ name: '', email: '', message: '' });
+
+    try {
+      const response = await fetch(FORMSPREE_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: trimmedName,
+          email: trimmedEmail,
+          subject: trimmedSubject,
+          message: trimmedMessage,
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (response.ok) {
+        setStatus('sent');
+        setForm(INITIAL_FORM);
+      } else {
+        const apiError =
+          Array.isArray(data?.errors) && data.errors.length > 0
+            ? data.errors.map((err) => err.message).join(' ')
+            : data?.error || 'Something went wrong while sending your message. Please try again.';
+        setStatus('error');
+        setErrorMsg(apiError);
+      }
+    } catch {
+      setStatus('error');
+      setErrorMsg(
+        'Unable to send your message right now. Please check your internet connection and try again.'
+      );
+    }
   };
 
   return (
@@ -171,16 +247,17 @@ export function ContactSection() {
             </div>
           </div>
 
-          {/* Right: Interactive Form */}
+          {/* Right: Interactive Formspree-Connected Form */}
           <div className="lg:col-span-6">
             <motion.form
               onSubmit={handleSubmit}
               noValidate
+              aria-busy={isSubmitting}
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-3xl border border-white/10 bg-[#0C0C0F]/85 p-7 backdrop-blur-xl sm:p-10"
+              className="rounded-3xl border border-white/10 bg-[#0C0C0F]/85 p-6 backdrop-blur-xl sm:p-10"
             >
               <AnimatePresence mode="wait">
                 {status === 'sent' ? (
@@ -189,7 +266,7 @@ export function ContactSection() {
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0 }}
-                    className="flex min-h-[340px] flex-col items-center justify-center gap-4 text-center"
+                    className="flex min-h-[380px] flex-col items-center justify-center gap-4 text-center"
                   >
                     <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#E11D48]/50 bg-[#E11D48]/15 text-[#E11D48]">
                       <Check className="h-7 w-7" />
@@ -197,49 +274,80 @@ export function ContactSection() {
                     <h3 className="font-display text-3xl font-bold text-white">
                       Message Received
                     </h3>
-                    <p className="max-w-sm text-sm text-zinc-400">
-                      Thanks for testing the contact form! Since this is a static portfolio, connect a form service (like Formspree or EmailJS) or email me directly.
+                    <p className="max-w-sm text-sm leading-relaxed text-zinc-400">
+                      Thank you for reaching out! Your message has been sent successfully and I&apos;ll get back to you soon.
                     </p>
                     <MagneticButton
-                      onClick={() => setStatus('idle')}
-                      className="mt-4 rounded-full border border-white/15 px-6 py-2.5 text-xs uppercase tracking-[0.16em] text-zinc-200 hover:border-[#E11D48]"
+                      onClick={handleReset}
+                      cursorLabel="RESET"
+                      className="mt-4 rounded-full border border-white/15 px-6 py-2.5 text-xs uppercase tracking-[0.16em] text-zinc-200 transition-colors hover:border-[#E11D48] hover:text-white"
                     >
                       Send Another Note
                     </MagneticButton>
                   </motion.div>
                 ) : (
-                  <motion.div key="form-fields" className="flex flex-col gap-6">
-                    <div>
-                      <label
-                        htmlFor="contact-name"
-                        className="mb-2 block font-mono-tech text-[11px] uppercase tracking-[0.2em] text-zinc-400"
-                      >
-                        Your Name
-                      </label>
-                      <input
-                        id="contact-name"
-                        type="text"
-                        value={form.name}
-                        onChange={(e) => handleFieldChange('name', e.target.value)}
-                        placeholder="Alex Morgan"
-                        className="w-full rounded-xl border border-white/10 bg-[#050505]/70 px-4 py-3.5 text-sm text-white placeholder-zinc-600 outline-none transition-colors focus:border-[#E11D48]"
-                      />
+                  <motion.div key="form-fields" className="flex flex-col gap-5">
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="contact-name"
+                          className="mb-2 block font-mono-tech text-[11px] uppercase tracking-[0.2em] text-zinc-400"
+                        >
+                          Your Name *
+                        </label>
+                        <input
+                          id="contact-name"
+                          name="name"
+                          type="text"
+                          required
+                          disabled={isSubmitting}
+                          autoComplete="name"
+                          value={form.name}
+                          onChange={(e) => handleFieldChange('name', e.target.value)}
+                          placeholder="Alex Morgan"
+                          className="w-full rounded-xl border border-white/10 bg-[#050505]/70 px-4 py-3.5 text-sm text-white placeholder-zinc-600 outline-none transition-colors focus:border-[#E11D48] disabled:cursor-not-allowed disabled:opacity-60"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="contact-email"
+                          className="mb-2 block font-mono-tech text-[11px] uppercase tracking-[0.2em] text-zinc-400"
+                        >
+                          Email Address *
+                        </label>
+                        <input
+                          id="contact-email"
+                          name="email"
+                          type="email"
+                          required
+                          disabled={isSubmitting}
+                          autoComplete="email"
+                          value={form.email}
+                          onChange={(e) => handleFieldChange('email', e.target.value)}
+                          placeholder="alex@studio.com"
+                          className="w-full rounded-xl border border-white/10 bg-[#050505]/70 px-4 py-3.5 text-sm text-white placeholder-zinc-600 outline-none transition-colors focus:border-[#E11D48] disabled:cursor-not-allowed disabled:opacity-60"
+                        />
+                      </div>
                     </div>
 
                     <div>
                       <label
-                        htmlFor="contact-email"
+                        htmlFor="contact-subject"
                         className="mb-2 block font-mono-tech text-[11px] uppercase tracking-[0.2em] text-zinc-400"
                       >
-                        Email Address
+                        Subject *
                       </label>
                       <input
-                        id="contact-email"
-                        type="email"
-                        value={form.email}
-                        onChange={(e) => handleFieldChange('email', e.target.value)}
-                        placeholder="alex@studio.com"
-                        className="w-full rounded-xl border border-white/10 bg-[#050505]/70 px-4 py-3.5 text-sm text-white placeholder-zinc-600 outline-none transition-colors focus:border-[#E11D48]"
+                        id="contact-subject"
+                        name="subject"
+                        type="text"
+                        required
+                        disabled={isSubmitting}
+                        value={form.subject}
+                        onChange={(e) => handleFieldChange('subject', e.target.value)}
+                        placeholder="Collaboration / Opportunity"
+                        className="w-full rounded-xl border border-white/10 bg-[#050505]/70 px-4 py-3.5 text-sm text-white placeholder-zinc-600 outline-none transition-colors focus:border-[#E11D48] disabled:cursor-not-allowed disabled:opacity-60"
                       />
                     </div>
 
@@ -248,29 +356,54 @@ export function ContactSection() {
                         htmlFor="contact-message"
                         className="mb-2 block font-mono-tech text-[11px] uppercase tracking-[0.2em] text-zinc-400"
                       >
-                        Project Details
+                        Message *
                       </label>
                       <textarea
                         id="contact-message"
+                        name="message"
                         rows={5}
+                        required
+                        disabled={isSubmitting}
                         value={form.message}
                         onChange={(e) => handleFieldChange('message', e.target.value)}
-                        placeholder="Tell me about your vision, timeline, and goals..."
-                        className="w-full resize-none rounded-xl border border-white/10 bg-[#050505]/70 px-4 py-3.5 text-sm text-white placeholder-zinc-600 outline-none transition-colors focus:border-[#E11D48]"
+                        placeholder="Tell me about your project, role, or idea..."
+                        className="w-full resize-none rounded-xl border border-white/10 bg-[#050505]/70 px-4 py-3.5 text-sm text-white placeholder-zinc-600 outline-none transition-colors focus:border-[#E11D48] disabled:cursor-not-allowed disabled:opacity-60"
                       />
                     </div>
 
-                    {status === 'error' && (
-                      <p className="text-xs text-[#FF2E54]">{errorMsg}</p>
-                    )}
+                    <AnimatePresence>
+                      {status === 'error' && errorMsg && (
+                        <motion.p
+                          key="error-msg"
+                          role="alert"
+                          initial={{ opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          className="flex items-start gap-2 rounded-xl border border-[#E11D48]/35 bg-[#E11D48]/10 px-4 py-3 text-xs leading-relaxed text-[#FF6B86]"
+                        >
+                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#E11D48]" />
+                          <span>{errorMsg}</span>
+                        </motion.p>
+                      )}
+                    </AnimatePresence>
 
                     <MagneticButton
                       type="submit"
-                      cursorLabel="SEND"
-                      className="crimson-glow mt-2 w-full rounded-full bg-[#E11D48] px-7 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-[#FF2E54]"
+                      disabled={isSubmitting}
+                      cursorLabel={isSubmitting ? 'WAIT' : 'SEND'}
+                      className="crimson-glow mt-1 w-full rounded-full bg-[#E11D48] px-7 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-[#FF2E54] disabled:hover:bg-[#E11D48]"
                     >
-                      Send Message
-                      <Send className="h-3.5 w-3.5" />
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          Sending Message...
+                        </>
+                      ) : (
+                        <>
+                          Send Message
+                          <Send className="h-3.5 w-3.5" />
+                        </>
+                      )}
                     </MagneticButton>
                   </motion.div>
                 )}
