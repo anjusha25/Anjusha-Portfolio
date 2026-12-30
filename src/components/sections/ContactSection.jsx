@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail, MapPin, Send } from 'lucide-react';
 import { profile } from '../../data/profile';
@@ -9,28 +9,57 @@ const ContactScene = lazy(() =>
   import('../3d/ContactScene').then((mod) => ({ default: mod.ContactScene }))
 );
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export function ContactSection() {
   const reducedMotion = useReducedMotion();
+  const copyTimerRef = useRef(null);
   const [copied, setCopied] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState('idle'); // idle | error | sent
   const [errorMsg, setErrorMsg] = useState('');
 
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
   const handleCopy = async () => {
+    if (!profile.email) return;
     try {
       await navigator.clipboard.writeText(profile.email);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2400);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2400);
     } catch {
       setCopied(false);
     }
   };
 
+  const handleFieldChange = (field, value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    if (status === 'error') {
+      setStatus('idle');
+      setErrorMsg('');
+    }
+  };
+
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (!form.name.trim() || !form.email.includes('@') || form.message.trim().length < 10) {
+    if (!form.name.trim()) {
       setStatus('error');
-      setErrorMsg('Please enter your name, a valid email, and a short message (10+ characters).');
+      setErrorMsg('Please enter your name.');
+      return;
+    }
+    if (!EMAIL_PATTERN.test(form.email.trim())) {
+      setStatus('error');
+      setErrorMsg('Please enter a valid email address.');
+      return;
+    }
+    if (form.message.trim().length < 10) {
+      setStatus('error');
+      setErrorMsg('Please enter a short message (at least 10 characters).');
       return;
     }
     setErrorMsg('');
@@ -191,7 +220,7 @@ export function ContactSection() {
                         id="contact-name"
                         type="text"
                         value={form.name}
-                        onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                        onChange={(e) => handleFieldChange('name', e.target.value)}
                         placeholder="Alex Morgan"
                         className="w-full rounded-xl border border-white/10 bg-[#050505]/70 px-4 py-3.5 text-sm text-white placeholder-zinc-600 outline-none transition-colors focus:border-[#E11D48]"
                       />
@@ -208,7 +237,7 @@ export function ContactSection() {
                         id="contact-email"
                         type="email"
                         value={form.email}
-                        onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                        onChange={(e) => handleFieldChange('email', e.target.value)}
                         placeholder="alex@studio.com"
                         className="w-full rounded-xl border border-white/10 bg-[#050505]/70 px-4 py-3.5 text-sm text-white placeholder-zinc-600 outline-none transition-colors focus:border-[#E11D48]"
                       />
@@ -225,7 +254,7 @@ export function ContactSection() {
                         id="contact-message"
                         rows={5}
                         value={form.message}
-                        onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
+                        onChange={(e) => handleFieldChange('message', e.target.value)}
                         placeholder="Tell me about your vision, timeline, and goals..."
                         className="w-full resize-none rounded-xl border border-white/10 bg-[#050505]/70 px-4 py-3.5 text-sm text-white placeholder-zinc-600 outline-none transition-colors focus:border-[#E11D48]"
                       />

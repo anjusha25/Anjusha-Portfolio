@@ -17,7 +17,11 @@ export function ProjectDetailPage() {
   const nextProject = projects[(safeIndex + 1) % projects.length];
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (window.__lenis) {
+      window.__lenis.scrollTo(0, { immediate: true });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
     setImgFailed(false);
   }, [id]);
 

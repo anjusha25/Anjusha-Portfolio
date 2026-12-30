@@ -118,6 +118,7 @@ export function Navbar({ menuOpen, setMenuOpen }) {
           <button
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
+            aria-expanded={menuOpen}
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#0C0C0F]/80 text-white backdrop-blur-sm transition-colors hover:border-[#E11D48] lg:hidden"
           >

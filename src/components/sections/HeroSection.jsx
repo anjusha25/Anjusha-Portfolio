@@ -68,6 +68,11 @@ export function HeroSection({ ready = true }) {
     stiffness: 150,
     damping: 20,
   });
+  const spotlightBg = useTransform(
+    [spotlightX, spotlightY],
+    ([sx, sy]) =>
+      `radial-gradient(360px circle at ${sx}% ${sy}%, rgba(225, 29, 72, 0.28), transparent 65%)`
+  );
 
   const handlePortraitMove = (event) => {
     const rect = cardRef.current?.getBoundingClientRect();
@@ -135,7 +140,7 @@ export function HeroSection({ ready = true }) {
                 initial={{ y: '110%' }}
                 animate={ready ? { y: '0%' } : {}}
                 transition={{ duration: 0.85, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                className="block text-[clamp(2.4rem,5.4vw,5.4rem)]"
+                className="block text-[clamp(2rem,5.4vw,5.4rem)]"
               >
                 Python
               </motion.span>
@@ -146,7 +151,7 @@ export function HeroSection({ ready = true }) {
                 initial={{ y: '110%' }}
                 animate={ready ? { y: '0%' } : {}}
                 transition={{ duration: 0.85, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                className="block text-[clamp(2.4rem,5.4vw,5.4rem)]"
+                className="block text-[clamp(2rem,5.4vw,5.4rem)]"
               >
                 <span className="text-stroke mr-3 sm:mr-4">Full</span>
                 <span className="bg-gradient-to-r from-[#E11D48] via-[#FF2E54] to-[#E11D48] bg-clip-text text-transparent">
@@ -160,7 +165,7 @@ export function HeroSection({ ready = true }) {
                 initial={{ y: '110%' }}
                 animate={ready ? { y: '0%' } : {}}
                 transition={{ duration: 0.85, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                className="relative inline-block text-[clamp(2.4rem,5.4vw,5.4rem)]"
+                className="relative inline-block text-[clamp(2rem,5.4vw,5.4rem)]"
               >
                 Developer<span className="text-[#E11D48]">.</span>
                 <motion.span
@@ -264,13 +269,7 @@ export function HeroSection({ ready = true }) {
               <motion.div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                style={{
-                  background: useTransform(
-                    [spotlightX, spotlightY],
-                    ([sx, sy]) =>
-                      `radial-gradient(360px circle at ${sx}% ${sy}%, rgba(225, 29, 72, 0.28), transparent 65%)`
-                  ),
-                }}
+                style={{ background: spotlightBg }}
               />
 
               {/* Bottom caption overlay */}

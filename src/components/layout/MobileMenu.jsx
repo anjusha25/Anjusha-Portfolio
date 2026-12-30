@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -7,6 +8,23 @@ import { scrollToTarget } from '../../hooks/useLenis';
 export function MobileMenu({ open, onClose }) {
   const location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!open) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, onClose]);
 
   const handleLink = (e, href) => {
     e.preventDefault();
@@ -24,11 +42,14 @@ export function MobileMenu({ open, onClose }) {
       {open && (
         <motion.div
           key="mobile-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile Navigation"
           initial={{ clipPath: 'inset(0% 0% 100% 0%)' }}
           animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
           exit={{ clipPath: 'inset(0% 0% 100% 0%)' }}
           transition={{ duration: 0.55, ease: [0.76, 0, 0.24, 1] }}
-          className="fixed inset-0 z-40 flex flex-col justify-between bg-[#050505] px-6 pb-10 pt-28 sm:px-10 lg:hidden"
+          className="fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto bg-[#050505] px-6 pb-10 pt-28 sm:px-10 lg:hidden"
         >
           <div className="absolute right-[-120px] top-24 h-80 w-80 rounded-full bg-[#E11D48]/15 blur-[100px]" />
 
@@ -54,7 +75,7 @@ export function MobileMenu({ open, onClose }) {
             ))}
           </nav>
 
-          <div className="relative z-10 flex flex-col gap-4 border-t border-white/[0.08] pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative z-10 mt-8 flex flex-col gap-4 border-t border-white/[0.08] pt-6 sm:flex-row sm:items-center sm:justify-between">
             {profile.email ? (
               <a
                 href={`mailto:${profile.email}`}

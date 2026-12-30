@@ -10,6 +10,7 @@ export function Preloader({ onComplete }) {
     const start = performance.now();
     const duration = 1550;
     let rafId;
+    let timeoutId;
 
     const tick = (now) => {
       const elapsed = now - start;
@@ -22,7 +23,7 @@ export function Preloader({ onComplete }) {
       if (t < 1) {
         rafId = requestAnimationFrame(tick);
       } else {
-        setTimeout(() => {
+        timeoutId = setTimeout(() => {
           setIsDone(true);
           onComplete?.();
         }, 220);
@@ -30,7 +31,10 @@ export function Preloader({ onComplete }) {
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (timeoutId) clearTimeout(timeoutId);
+    };
   }, [onComplete]);
 
   return (

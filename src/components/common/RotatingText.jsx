@@ -1,13 +1,14 @@
+import { useId } from 'react';
 import { ArrowDown } from 'lucide-react';
 
 export function RotatingText({
-  text = 'SCROLL TO EXPLORE • CREATIVE DEVELOPER • ',
+  text = 'SCROLL TO EXPLORE • PYTHON FULL STACK • ',
   size = 132,
   className = '',
   onClick,
 }) {
   const radius = 52;
-  const pathId = 'rotating-circle-path';
+  const pathId = useId();
 
   return (
     <button

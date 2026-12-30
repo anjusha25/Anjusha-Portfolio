@@ -54,6 +54,11 @@ export function ProjectCard3D({ project, index }) {
     stiffness: 180,
     damping: 22,
   });
+  const glowBg = useTransform(
+    [glowX, glowY],
+    ([gx, gy]) =>
+      `radial-gradient(420px circle at ${gx}% ${gy}%, rgba(225, 29, 72, 0.16), transparent 60%)`
+  );
 
   const handleMove = (event) => {
     const rect = cardRef.current?.getBoundingClientRect();
@@ -94,13 +99,7 @@ export function ProjectCard3D({ project, index }) {
         <motion.div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-20 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          style={{
-            background: useTransform(
-              [glowX, glowY],
-              ([gx, gy]) =>
-                `radial-gradient(420px circle at ${gx}% ${gy}%, rgba(225, 29, 72, 0.16), transparent 60%)`
-            ),
-          }}
+          style={{ background: glowBg }}
         />
 
         {/* Clickable image area leading to Case Study */}

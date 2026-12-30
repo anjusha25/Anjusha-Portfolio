@@ -22,7 +22,7 @@ export function CustomCursor() {
     const move = (e) => {
       cursorX.set(e.clientX);
       cursorY.set(e.clientY);
-      if (!visible) setVisible(true);
+      setVisible(true);
 
       const target = e.target;
       const interactive = target?.closest?.('a, button, [data-cursor], input, textarea');
@@ -51,7 +51,7 @@ export function CustomCursor() {
       document.removeEventListener('mouseleave', leave);
       document.removeEventListener('mouseenter', enter);
     };
-  }, [isTouch, cursorX, cursorY, visible]);
+  }, [isTouch, cursorX, cursorY]);
 
   if (isTouch) return null;
 
